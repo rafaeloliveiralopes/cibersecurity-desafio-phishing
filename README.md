@@ -14,7 +14,18 @@ Compreender os mecanismos de captura de credenciais em ataques de phishing e ide
 
 ## 🧪 Metodologia e Execução
 
-### 1. Tentativa inicial com a página-alvo externa
+### 1. Configurando o Phishing no Kali Linux
+
+- Acesso root: `sudo su`
+- Iniciando o setoolkit: `setoolkit`
+- Tipo de ataque: `Social-Engineering Attacks`
+- Vetor de ataque: `Web Site Attack Vectors`
+- Método de ataque: `Credential Harvester Attack Method `
+- Método de ataque: `Site Cloner`
+- Obtendo o endereço da máquina: `ifconfig`
+- URL para clone: `http://127.0.0.1:8080/index.html`
+  
+### 2. Tentativa inicial com a página-alvo externa
 A tentativa inicial com uma página de login de um site real não obteve sucesso. Foram consideradas as seguintes hipóteses para a falha:
 - Renderização dinâmica via JavaScript/React, que pode não ser reproduzida funcionalmente por um clonador estático.
 - Cabeçalhos de segurança, como **HSTS** e **CSP**.
@@ -22,10 +33,10 @@ A tentativa inicial com uma página de login de um site real não obteve sucesso
 
 **Observação:** as hipóteses apresentadas não foram confirmadas experimentalmente, não sendo possível determinar a causa exata da falha.
 
-### 2. Validação do conceito em ambiente virtual controlado
+### 3. Validação do conceito em ambiente virtual controlado
 Para validar o conceito, foi usada a página fictícia **DIO Lab Portal**. A página de origem foi hospedada temporariamente no Kali em `http://127.0.0.1:8080/index.html`. Em seguida, o SET foi utilizado na simulação de captura de credenciais fictícias. A VM Windows acessou o endereço da VM Kali, e não o `localhost`.
 
-### Resultado obtido
+### 4. Resultado obtido
 O SET capturou os campos de usuário e senha preenchidos com dados fictícios:
 
 ```text
@@ -36,7 +47,7 @@ POSSIBLE PASSWORD FIELD FOUND: password=123456
 
 Ao encerrar o teste, foi exportado um relatório em formato XML pelo SET.
 
-## 🖼️ Evidências
+## 🔍 Evidências
 As capturas de tela estão na pasta [`images`](./images):
 - [`portal-ficticio.png`](./images/portal-ficticio.png): página fictícia acessada pela VM Windows.
 - [`execucao-do-laboratorio-set.png`](./images/execucao-do-laboratorio-set.png): execução do teste no laboratório.
