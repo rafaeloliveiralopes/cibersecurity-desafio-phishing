@@ -1,57 +1,113 @@
+🎉 **Deu certo!** A captura foi realizada com sucesso no laboratório isolado.
+
+No log do Kali apareceu exatamente o esperado:
+```text
+[*] WE GOT A HIT! Printing the output:
+POSSIBLE USERNAME FIELD FOUND: username=paginadeteste
+POSSIBLE PASSWORD FIELD FOUND: password=123456
+```
+
+Agora faltam apenas 3 passos simples para encerrar o laboratório e entregar na DIO:
+
+---
+
+### 1. Encerrar o Setoolkit e gerar o relatório (opcional, mas ótimo para o projeto)
+Na janela do Setoolkit (Kali), pressione **`Ctrl+C`**. Ele perguntará se deseja gerar um relatório (responda `y`/`yes` se quiser salvar). O relatório normalmente fica em `/var/lib/setoolkit/` ou na pasta em que o SET foi aberto.
+
+Depois, no outro terminal do Kali, pare o servidor temporário com **`Ctrl+C`**.
+
+---
+
+### 2. Organizar as capturas de tela no repositório
+No seu repositório do GitHub, crie a pasta `images/` e salve as capturas que você acabou de tirar, por exemplo:
+- `images/01-pagina-ficticia-windows.png` (a tela do navegador no Windows com `192.168.122.209`)
+- `images/02-setoolkit-captura-credenciais.png` (o terminal do Kali mostrando `WE GOT A HIT!` e `username=paginadeteste` / `password=123456`)
+- `images/03-tentativa-clone-facebook.png` (se tiver a captura da tentativa inicial com o Facebook)
+
+---
+
+### 3. `README.md` final ajustado com o seu teste real
+
+Substitua o conteúdo do seu `README.md` por este modelo já personalizado com o que você executou:
+
+```markdown
 # Desafio DIO - Criando um Phishing com Kali Linux e Setoolkit (Ambiente Controlado)
 
 ## 📌 Descrição
-Este repositório documenta a resolução do desafio prático da DIO utilizando a ferramenta `setoolkit` no Kali Linux para simular uma página de captura de credenciais em ambiente isolado de laboratório, bem como a análise técnica das defesas modernas que impedem o clone direto de páginas como o Facebook.
+Projeto prático do desafio da DIO utilizando o `setoolkit` no Kali Linux para simular a captura de credenciais em ambiente isolado de laboratório, documentando também a análise técnica das defesas modernas que impedem a clonagem direta do Facebook.
 
 ## 🎯 Objetivo Geral
-Compreender o funcionamento de ataques de Engenharia Social / Phishing (vetor de coleta de credenciais via web) e como aplicações modernas se protegem contra clonagem e captura de sessão.
+Compreender o funcionamento de ataques de Engenharia Social (Credential Harvester) e como aplicações reais se protegem contra clonagem e captura de credenciais.
 
-## 🛠️ Ferramentas Utilizadas
-- **Kali Linux** (Máquina Virtual isolada)
+## 🛠️ Ambiente e Ferramentas
+- **Kali Linux** (VM atacante/servidor do laboratório — IP `192.168.122.209`)
+- **Windows** (VM cliente/vítima do teste)
 - **Setoolkit** (Social-Engineer Toolkit)
-- **Navegador Web** (ambiente de teste local)
-- **Git e GitHub** para versionamento e documentação
+- **Python 3** (`http.server` para hospedar a página fictícia local)
 
 ## 🧪 Metodologia e Execução
 
-### 1. Tentativa inicial: Clone do Facebook
-Inicialmente, foi proposta a clonagem da página de login do alvo via `setoolkit` (`Social-Engineering Attacks > Website Attack Vectors > Credential Harvester Attack Method > Site Cloner`).
-
-**Resultado:** A tentativa não obteve sucesso na captura devido às proteções do alvo:
-- A página moderna do alvo é renderizada dinamicamente via JavaScript (React), não sendo capturada de forma funcional pelo clonador estático do Setoolkit.
-- Cabeçalhos de segurança como **HSTS (HTTP Strict Transport Security)** e **CSP (Content Security Policy)** impedem o carregamento inseguro ou incorporação da página.
-- Mecanismos anti-phishing do alvo e do navegador bloqueiam requisições para IPs locais/suspeitos.
-- A autenticação exige tokens dinâmicos (CSRF) e validações adicionais (2FA).
+### 1. Tentativa inicial com o Facebook
+A proposta original era clonar a página de login do Facebook via `setoolkit`. Porém, a tentativa não obteve sucesso devido às proteções modernas da plataforma:
+- Renderização dinâmica via JavaScript/React (o clonador estático não reproduz a página funcionalmente).
+- Cabeçalhos de segurança como **HSTS** e **CSP**.
+- Mecanismos anti-phishing e autenticação com tokens dinâmicos/2FA.
 
 ### 2. Validação do conceito em laboratório isolado
-Para validar o funcionamento do vetor de captura do `setoolkit` sem violar políticas de segurança ou afetar sistemas reais, o teste foi realizado em ambiente controlado (rede local/isolada), utilizando um template local/genérico de login.
+Para validar o funcionamento do `Credential Harvester` sem afetar sistemas reais, foi criada uma página fictícia de laboratório (`DIO Lab Portal`) e executado o fluxo entre as VMs Kali e Windows:
 
-Passos executados:
-1. Inicialização: `sudo setoolkit`
-2. Navegação: `1) Social-Engineering Attacks` → `2) Website Attack Vectors` → `3) Credential Harvester Attack Method` → `Site Cloner` / `Web Templates`.
-3. Configuração do IP de retorno (`POST back`) para o IP local da VM Kali.
-4. Acesso via navegador à página hospedada localmente e envio de credenciais fictícias de teste.
-5. Verificação do log no terminal do Setoolkit confirmando a captura dos parâmetros HTTP POST no laboratório.
+1. Criação da página fictícia em `/home/kali/lab/index.html` (formulário `POST` com campos `username` e `password`).
+2. Servidor local temporário no Kali:
+   ```bash
+   python3 -m http.server 8080 --directory /home/kali/lab
+   ```
+3. Acesso root e inicialização do Setoolkit:
+   ```bash
+   sudo su
+   setoolkit
+   ```
+4. Navegação no menu:
+   - `1) Social-Engineering Attacks`
+   - `2) Website Attack Vectors`
+   - `3) Credential Harvester Attack Method`
+   - `2) Site Cloner`
+5. Obtenção do IP da VM Kali:
+   ```bash
+   ip -4 addr
+   # IP eth0: 192.168.122.209
+   ```
+6. IP configurado para o POST back: `192.168.122.209`
+7. URL clonada: `http://127.0.0.1:8080/index.html`
+8. Acesso pela VM Windows em `http://192.168.122.209/` e envio de credenciais fictícias (`paginadeteste` / `123456`).
+
+### Resultado obtido
+O Setoolkit capturou com sucesso os campos enviados no laboratório:
+```text
+[*] WE GOT A HIT! Printing the output:
+POSSIBLE USERNAME FIELD FOUND: username=paginadeteste
+POSSIBLE PASSWORD FIELD FOUND: password=123456
+```
 
 ## 🖼️ Evidências
-As capturas de tela estão organizadas na pasta [`/images`](./images):
-- `01-kali-setoolkit-menu.png`: Menu do Setoolkit.
-- `02-tentativa-clone-alvo.png`: Tentativa/bloqueio ao tentar clonar o alvo escolhido.
-- `03-captura-credenciais-lab.png`: Captura de credenciais fictícias no ambiente isolado.
+As capturas de tela estão na pasta [`/images`](./images):
+- `01-pagina-ficticia-windows.png`: Página fictícia acessada pela VM Windows.
+- `02-setoolkit-captura-credenciais.png`: Log do Setoolkit confirmando a captura no laboratório.
 
-## 🛡️ Análise de Defesa e Mitigação
-O insucesso do ataque direto demonstra a eficácia de controles de segurança modernos:
-- **HSTS:** Força conexões HTTPS, impedindo downgrade ou páginas HTTP locais de se passarem pelo domínio.
-- **CSP e X-Frame-Options:** Previnem clickjacking e carregamento de recursos não autorizados.
-- **MFA / Passkeys:** Mesmo que uma senha seja capturada, a autenticação multifator ou chaves criptográficas (WebAuthn) bloqueiam o acesso.
-- **Navegadores com Safe Browsing:** Alertam o usuário e bloqueiam páginas de phishing conhecidas.
-- **Educação do usuário:** Verificação de URL e uso de gerenciadores de senhas são camadas essenciais.
-
-## 📚 Aprendizados
-- Funcionamento prático do fluxo de Engenharia Social no Setoolkit.
-- Importância do ambiente isolado para testes de segurança.
-- Limitações de clonadores estáticos frente a aplicações SPA (Single Page Applications) e proteções de borda.
-
+## 🛡️ Medidas de Mitigação e Defesa
+- **HSTS:** força HTTPS e impede downgrade para HTTP.
+- **CSP e X-Frame-Options:** bloqueiam incorporação e scripts não autorizados.
+- **MFA / Passkeys (WebAuthn):** invalidam o uso da senha capturada isoladamente.
+- **Filtros anti-phishing e Safe Browsing:** alertam e bloqueiam páginas suspeitas.
+- **Educação do usuário e gerenciadores de senhas:** evitam digitação de credenciais em URLs desconhecidas.
 
 ## ⚠️ Aviso Legal
-Todo o conteúdo e procedimento aqui documentados possuem finalidade exclusivamente educacional e foram executados em ambiente de laboratório isolado, sem coleta de dados reais de terceiros.
+Projeto executado exclusivamente em ambiente virtual isolado e com dados fictícios, com finalidade estritamente educacional.
+```
+
+---
+
+### 4. Enviar na DIO
+Clique em **“Entregar Projeto”** na DIO e cole:
+- **Link do repositório:** URL do seu repositório público no GitHub.
+- **Breve descrição (dentro do limite de 350 caracteres):**
+  > Desafio DIO: Phishing com Kali Linux e Setoolkit em laboratório isolado. Documenta a tentativa de clone do Facebook, proteções modernas (HSTS, CSP), validação prática de captura de credenciais com página fictícia local entre VMs Kali/Windows e medidas de mitigação.
