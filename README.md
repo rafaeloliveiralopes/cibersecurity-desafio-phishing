@@ -5,7 +5,7 @@ Projeto prático do desafio da DIO utilizando o `setoolkit` no Kali Linux para s
 Compreender o funcionamento de ataques de Engenharia Social (Credential Harvester) e como aplicações reais se protegem contra clonagem e captura de credenciais.
 
 ## 🛠️ Ambiente e Ferramentas
-- **Kali Linux** (VM atacante/servidor do laboratório — IP `192.168.122.209`)
+- **Kali Linux** (VM atacante/servidor do laboratório — IP `192.168.122.209`) A consulta ao endereço da interface foi feita com `ifconfig`.
 - **Windows** (VM cliente/vítima do teste)
 - **Setoolkit** (Social-Engineer Toolkit)
 - **Python 3** (`http.server` para hospedar a página fictícia local)
@@ -19,7 +19,7 @@ A tentativa inicial com uma página de login de um site real não obteve sucesso
 - Mecanismos anti-phishing
 
 ### 2. Validação do conceito em laboratório isolado
-Para validar o conceito em laboratório, foi usada a página fictícia **DIO Lab Portal**. A página de origem foi hospedada temporariamente no Kali em `http://127.0.0.1:8080/index.html`. Em seguida, o Setoolkit foi usado para clonar essa página e servir o Credential Harvester no IP do Kali, em `http://192.168.122.209/`. A VM Windows acessou esse endereço, e não o `localhost`.
+Para validar o conceito em laboratório, foi usada a página fictícia **DIO Lab Portal**. A página de origem foi hospedada temporariamente no Kali em [http://127.0.0.1:8080/index.html](http://127.0.0.1:8080/index.html). Em seguida, o Setoolkit foi usado para clonar essa página e servir o Credential Harvester no IP do Kali, em `http://192.168.122.209/`. A VM Windows acessou esse endereço, e não o `localhost`.
 
 O navegador na VM Windows exibiu o formulário em `http://192.168.122.209/index.html`.
 
