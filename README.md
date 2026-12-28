@@ -7,6 +7,7 @@ Projeto prático desenvolvido no contexto do desafio da DIO, utilizando o Social
 Compreender os mecanismos de captura de credenciais em ataques de phishing e identificar controles de segurança aplicáveis à sua prevenção e mitigação.
 
 ## 🛠️ Ambiente e Ferramentas
+- **Omarchy** (Arch Linux opinado)
 - **Kali Linux** (VM servidora do laboratório). A consulta ao endereço da interface foi feita com `ifconfig`.
 - **Windows** (VM cliente da simulação).
 - **SET** (Social-Engineer Toolkit).
